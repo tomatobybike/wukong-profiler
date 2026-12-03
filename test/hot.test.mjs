@@ -18,18 +18,24 @@ test.afterEach(() => {
 });
 
 test("detect HOT step", () => {
+  // 可控时钟（bigint 纳秒）：hot-step 10ms，cold-step 1ms，
+  // 避免真实耗时受并行测试 CPU 竞争影响导致 flaky。
+  let clock = 0n;
+
   const profiler = createProfiler({
     flame: true,
     hotThreshold: 0.5,
     failOnHot: true,
+    captureSource: false,
+    getNow: () => clock,
   });
 
   profiler.step("hot-step", () => {
-    for (let i = 0; i < 5e6; i++) { /* empty */ }
+    clock += 10_000_000n;
   });
 
   profiler.step("cold-step", () => {
-    for (let i = 0; i < 1e5; i++) { /* empty */ }
+    clock += 1_000_000n;
   });
 
   profiler.end();

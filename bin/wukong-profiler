@@ -50,9 +50,6 @@ program
     // options 就是最后一个参数，包含 output
     const output = options.output
 
-    // TODO: remove debug log before production
-    console.log('✅', 'output', output)
-
     if (!fs.existsSync(profile)) {
       console.error(`❌ profile file not found: ${profile}`)
       process.exit(1)
@@ -75,28 +72,32 @@ program
 // To profile code, use the programmatic API (`createProfiler`) or examples/
 program.parse(process.argv)
 
-const opts = program.opts()
+// 目前 CLI 只暴露 report 子命令；report 已由 commander action 处理完毕，
+// 不应再启动通用 profiler 或打印无关日志。
+if (!process.argv.slice(2).includes('report')) {
+  const opts = program.opts()
 
-const profiler = createProfiler({
-  enabled: opts.profile || opts.flame || !!opts.trace || !!opts.diffBase,
-  flame: opts.flame,
-  traceFile: opts.trace,
-  hotThreshold: opts.hotThreshold,
-  failOnHot: opts.failOnHot,
-  diffBaseFile: opts.diffBase,
-  diffThreshold: opts.diffThreshold
-})
+  const profiler = createProfiler({
+    enabled: opts.profile || opts.flame || !!opts.trace || !!opts.diffBase,
+    flame: opts.flame,
+    traceFile: opts.trace,
+    hotThreshold: opts.hotThreshold,
+    failOnHot: opts.failOnHot,
+    diffBaseFile: opts.diffBase,
+    diffThreshold: opts.diffThreshold
+  })
 
-console.log(chalk.green('🔥 Wukong Profiler CLI started'))
-console.log(
-  chalk.gray('Use profiler.step(name, fn) in your code or CLI script')
-)
-
-// 输出 total 计时信息
-process.on('exit', () => {
-  const profile = profiler.end('Total')
+  console.log(chalk.green('🔥 Wukong Profiler CLI started'))
   console.log(
-    chalk.cyan('Profiler finished. Total:'),
-    formatTime(profile.total)
+    chalk.gray('Use profiler.step(name, fn) in your code or CLI script')
   )
-})
+
+  // 输出 total 计时信息
+  process.on('exit', () => {
+    const profile = profiler.end('Total')
+    console.log(
+      chalk.cyan('Profiler finished. Total:'),
+      formatTime(profile.total)
+    )
+  })
+}

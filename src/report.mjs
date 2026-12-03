@@ -1,4 +1,10 @@
 // report.mjs
+const formatSource = (source) => {
+  if (!source) return ''
+  if (source.original) return `${source.original.source}:${source.original.line}`
+  return `${source.file}:${source.line}`
+}
+
 export const generateReport = (profile) => {
   const rows = profile.events
     .map(
@@ -7,13 +13,7 @@ export const generateReport = (profile) => {
       <td>${e.name}</td>
       <td>${e.duration.toFixed(2)} ms</td>
       <td>${((e.duration / profile.total) * 100).toFixed(1)}%</td>
-      <td>${
-        e.source
-          ? e.source.original
-            ? `${e.source.original.source}:${e.source.original.line}`
-            : `${e.source.file}:${e.source.line}`
-          : ''
-      }</td>
+      <td>${formatSource(e.source)}</td>
     </tr>`
     )
     .join('')

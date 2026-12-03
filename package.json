@@ -22,8 +22,7 @@
   "type": "module",
   "imports": {
     "#src/*": "./src/*",
-    "#utils/*": "src/utils/*",
-    "source-map": "./test/__mocks__/source-map.mjs"
+    "#utils/*": "./src/utils/*"
   },
   "main": "src/index.mjs",
   "bin": {
@@ -33,7 +32,7 @@
     "bin/",
     "src/",
     "README.md",
-    "README.zh.md"
+    "README.zh-CN.md"
   ],
   "scripts": {
     "async-example": "node examples/async.mjs",
@@ -45,7 +44,7 @@
     "lint": "eslint src --ext .js,.mjs src",
     "lint:fix": "eslint src --ext .js,.mjs --fix",
     "pack": "npm pack",
-    "prepare": "husky install",
+    "prepare": "husky",
     "prepublishOnly": "yarn lint",
     "prettierall": "npx prettier --write 'src/**/*.{js,jsx}'",
     "push:tags": "git push origin main --follow-tags",
@@ -76,7 +75,8 @@
   "dependencies": {
     "chalk": "^5.6.2",
     "commander": "^14.0.2",
-    "open": "^11.0.0"
+    "open": "^11.0.0",
+    "source-map": "^0.6.1"
   },
   "devDependencies": {
     "@trivago/prettier-plugin-sort-imports": "6.0.0",

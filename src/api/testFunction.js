@@ -1,16 +1,21 @@
 // testFunction.mjs
-import { measure, createProfiler } from 'wukong-profiler'
-import fs from 'fs'
+import { createProfiler } from '../index.mjs'
+
+const traceFile = 'trace.json'
+const hotThreshold = 0.8
+const failOnHot = true
 
 // 创建 Profiler，可全局配置
 const profiler = createProfiler({
   enabled: true,
   verbose: true,
   flame: true,
-  trace: 'trace.json',
-  hotThreshold: 0.8,
-  failOnHot: true
+  traceFile,
+  hotThreshold,
+  failOnHot,
 })
+
+const { step: measure } = profiler
 
 // 被测试函数
 function heavyComputation(n) {
@@ -31,26 +36,15 @@ function nestedComputation(n) {
 measure('Test: heavyComputation', () => heavyComputation(5))
 measure('Test: nestedComputation', () => nestedComputation(3))
 
-// 完成并输出总耗时
+// 完成并输出总耗时；traceFile 已由 createProfiler 自动导出
 const result = profiler.end('Total Test')
-
-// 输出 Chrome Trace
-if (profiler.traceFile) {
-  const traceEvents = result.events.map(ev => ({
-    name: ev.name,
-    ph: 'X',
-    ts: Math.round(ev.sinceStart * 1000), // μs
-    dur: Math.round(ev.duration * 1000),  // μs
-    pid: 1,
-    tid: 1
-  }))
-  fs.writeFileSync(profiler.traceFile, JSON.stringify({ traceEvents }, null, 2))
-  console.log(`Chrome Trace 已生成: ${profiler.traceFile}`)
-}
+console.log(`Chrome Trace 已生成: ${traceFile}`)
 
 // HOT 步骤触发 CI 非零退出码
-const anyHot = result.events.some(ev => ev.hot)
-if (anyHot && profiler.failOnHot) {
+const anyHot = result.events.some(
+  (event) => event.duration / result.total >= hotThreshold
+)
+if (anyHot && failOnHot) {
   console.error('🔥 HOT step detected! Exiting with code 1.')
   process.exit(1)
 }

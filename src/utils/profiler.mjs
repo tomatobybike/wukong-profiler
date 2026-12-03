@@ -30,9 +30,11 @@ export const createProfiler = ({
   failOnHot = false,
   diffBaseFile,
   diffThreshold = 0.2,
-  captureSource = true
+  captureSource = true,
+  // 返回 bigint 纳秒；测试可注入可控时钟，避免依赖真实耗时。
+  getNow = () => process.hrtime.bigint()
 } = {}) => {
-  const start = process.hrtime.bigint()
+  const start = getNow()
   const stack = []
   const events = []
 
@@ -50,12 +52,6 @@ export const createProfiler = ({
     if (!frames?.length) return null
 
     // 尝试找到第一个不在 profiler 文件、node internal、或 node_modules 中的堆栈帧（即调用者）
-    const thisFileUrl =
-      typeof import.meta !== 'undefined' ? import.meta.url : null
-    const thisFileNorm = thisFileUrl
-      ? thisFileUrl.replace(/^file:\/\//, '')
-      : null
-
     const isInternalFrame = (p) => {
       if (!p) return true
       const np = p.replace(/^file:\/\//, '')
@@ -165,7 +161,7 @@ export const createProfiler = ({
   ----------------------------------- */
   const step = (name, fn) => {
     const parent = stack[stack.length - 1]
-    const startTime = process.hrtime.bigint()
+    const startTime = getNow()
 
     const node = {
       name,
@@ -183,7 +179,7 @@ export const createProfiler = ({
     stack.push(node)
 
     const finish = async () => {
-      const endTime = process.hrtime.bigint()
+      const endTime = getNow()
       node.duration = toMs(startTime, endTime)
       node.type = detectType(node)
       events.push(node)
@@ -223,7 +219,7 @@ export const createProfiler = ({
   ----------------------------------- */
   const stepAsync = async (name, fn) => {
     const parent = stack[stack.length - 1]
-    const startTime = process.hrtime.bigint()
+    const startTime = getNow()
 
     const node = {
       name,
@@ -244,7 +240,7 @@ export const createProfiler = ({
       // 核心：返回 fn 的返回值
       return await fn()
     } finally {
-      const endTime = process.hrtime.bigint()
+      const endTime = getNow()
       node.duration = toMs(startTime, endTime)
       events.push(node)
       stack.pop()
@@ -263,7 +259,7 @@ export const createProfiler = ({
      END
   ----------------------------------- */
   const end = (label = 'Total') => {
-    const total = toMs(start, process.hrtime.bigint())
+    const total = toMs(start, getNow())
     let hasHot = false
 
     for (const e of events) {
@@ -287,17 +283,17 @@ export const createProfiler = ({
 
           e.explain = explainNode(e, total)
 
+          let flag = ''
+          if (hot) flag = chalk.red.bold(' 🔥 HOT')
+          else if (slow) flag = chalk.yellow(' ⚠ SLOW')
+
           console.log(
             chalk.gray(`${'  '.repeat(e.depth)}├─`),
             chalk.white(e.name.padEnd(22)),
             chalk.yellow(formatTime(e.duration)),
             chalk.gray(makeBar(ratio)),
             chalk.gray(`[${e.type}]`),
-            hot
-              ? chalk.red.bold(' 🔥 HOT')
-              : slow
-                ? chalk.yellow(' ⚠ SLOW')
-                : ''
+            flag
           )
 
           if ((hot || slow) && e.source) {
@@ -350,7 +346,7 @@ export const createProfiler = ({
      SUMMARY
   ----------------------------------- */
   const summary = ({ top = 5 } = {}) => {
-    const total = toMs(start, process.hrtime.bigint())
+    const total = toMs(start, getNow())
     return {
       total,
       top: events
