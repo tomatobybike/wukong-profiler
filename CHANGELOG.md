@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.0.12](https://github.com/tomatobybike/wukong-profiler/compare/v1.0.11...v1.0.12) (2026-12-03)
+
+
+### Bug Fixes
+
+* 🐛 修复发布配置与 HOT 测试稳定性 ([b76dfc7](https://github.com/tomatobybike/wukong-profiler/commit/b76dfc7f2642b9985e8d435b98f46443835d4ea2))
+* 🐛 修复预发布脚本的跨平台兼容性 ([85afd5a](https://github.com/tomatobybike/wukong-profiler/commit/85afd5acf6790adf6df5fe815c4e682b87108a94))
+
 ### [1.0.11](https://github.com/tomatobybike/wukong-profiler/compare/v1.0.10...v1.0.11) (2026-02-01)
 
 
